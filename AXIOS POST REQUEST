@@ -1,0 +1,59 @@
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Scanner;
+
+public class AddPost {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        // Get input from user
+        System.out.print("Enter title: ");
+        String title = scanner.nextLine();
+
+        System.out.print("Enter body: ");
+        String body = scanner.nextLine();
+
+        try {
+            // URL to send POST request
+            URL url = new URL("https://jsonplaceholder.typicode.com/posts");
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+
+            // Set request properties
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("Content-Type", "application/json; utf-8");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setDoOutput(true);
+
+            // JSON body
+            String jsonInputString = String.format("{\"title\": \"%s\", \"body\": \"%s\"}", title, body);
+
+            // Write JSON data to request
+            try (OutputStream os = conn.getOutputStream()) {
+                byte[] input = jsonInputString.getBytes("utf-8");
+                os.write(input, 0, input.length);
+            }
+
+            // Read the response
+            int responseCode = conn.getResponseCode();
+            System.out.println("Response Code: " + responseCode);
+
+            Scanner responseScanner = new Scanner(conn.getInputStream());
+            StringBuilder response = new StringBuilder();
+            while (responseScanner.hasNext()) {
+                response.append(responseScanner.nextLine());
+            }
+            responseScanner.close();
+
+            System.out.println("Response: " + response.toString());
+            System.out.println("✅ Post added successfully!");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("❌ Failed to add post.");
+        }
+
+        scanner.close();
+    }
+}
